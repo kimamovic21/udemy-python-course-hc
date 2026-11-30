@@ -2,7 +2,7 @@
 
 This folder corresponds to **Udemy section 18: Asyncio in Python** and follows [Threads, Processes, and Concurrency](../12_threads_concurrency/README.md). The local folder number is `13`; the course section number is `18`.
 
-**Status: in progress — current course section.** Examples 01–04 introduce coroutines, asynchronous waiting, concurrent HTTP requests, and running blocking functions through a thread executor.
+**Status: in progress — current course section.** Examples 01–06 cover coroutines, asynchronous HTTP requests, thread and process executors, and a background daemon thread.
 
 [Main project overview](../README.md#folder-overview)
 
@@ -13,13 +13,15 @@ This folder corresponds to **Udemy section 18: Asyncio in Python** and follows [
 | [01_async_one.py](01_async_one.py) | One coroutine, `await asyncio.sleep(2)`, and execution with `asyncio.run()`. |
 | [02_async_two.py](02_async_two.py) | Three chai coroutines scheduled together with `asyncio.gather()`. |
 | [03_async_three.py](03_async_three.py) | Reusing an aiohttp client session for three concurrent HTTP requests and printing response status codes. |
-| [04_thread_async.py](04_thread_async.py) | Offloading a blocking stock check to ThreadPoolExecutor and awaiting its result with run_in_executor(). |
+| [04_thread_async.py](04_thread_async.py) | Offloading a blocking stock check to `ThreadPoolExecutor` and awaiting its result with `run_in_executor()`. |
+| [05_process_async.py](05_process_async.py) | Awaiting a worker-process result with `ProcessPoolExecutor` and guarding startup on Windows. |
+| [06_bgworker.py](06_bgworker.py) | Running a background daemon thread alongside an asyncio coroutine and observing program shutdown. |
 
 Keep future numbered examples in course order. Video-progress notes remain in `documentation.txt`, maintained by the repository owner.
 
 ## Setup and running
 
-`asyncio`, `time`, and `concurrent.futures` are included in Python's standard library. Only example 03 needs an additional package:
+`asyncio`, `threading`, `time`, and `concurrent.futures` are included in Python's standard library. Only example 03 needs an additional package:
 
 ```powershell
 python -m pip install aiohttp
@@ -34,6 +36,8 @@ python "13_async_python/01_async_one.py"
 python "13_async_python/02_async_two.py"
 python "13_async_python/03_async_three.py"
 python "13_async_python/04_thread_async.py"
+python "13_async_python/05_process_async.py"
+python "13_async_python/06_bgworker.py"
 ```
 
 Opening a script and pressing **Ctrl + S** also runs it through the existing Python Run on Save configuration. Output appears in the terminal; no browser server is started. These examples do not create data files or save HTTP responses to disk. Example 03 requires an internet connection.
@@ -94,19 +98,67 @@ Calling `check_stock()` directly inside `main()` would execute its `time.sleep()
 
 No extra package is needed for this example: `asyncio`, `time`, and `concurrent.futures` are standard-library modules. The script creates no output files.
 
+## 05: Awaiting work in a process executor
+
+[05_process_async.py](05_process_async.py) submits a normal function to a `ProcessPoolExecutor` and awaits its result through the running event loop.
+
+1. `encrypt(data)` returns the input string in reverse order, prefixed with a lock emoji.
+2. `asyncio.get_running_loop()` retrieves the loop running `main()`.
+3. `with ProcessPoolExecutor() as pool:` manages a pool of worker processes.
+4. `await loop.run_in_executor(pool, encrypt, "credit_card_1234")` runs the function in a worker process and waits for the returned string while the event loop remains available for other ready work.
+5. The coroutine prints the result, and leaving the context shuts down the pool.
+
+Expected output:
+
+```text
+🔒 4321_drac_tiderc
+```
+
+Despite its name, `encrypt()` only reverses text; it does not perform cryptographic encryption. The string is a fixed demonstration input.
+
+Compared with example 04's worker thread, this example uses a separate process and interpreter. Only one tiny job is submitted, so the example demonstrates the API rather than a performance benefit. Pool startup and communication can cost more than reversing this short string.
+
+The `if __name__ == "__main__":` guard keeps the top-level `asyncio.run(main())` call from running again when Windows child processes import the module. Keep this guard when using the process executor. No output files are created.
+
+## 06: A background daemon thread alongside asyncio
+
+[06_bgworker.py](06_bgworker.py) combines a background thread with one asynchronous task.
+
+- `background_worker()` loops indefinitely, sleeps for one second, and prints `Logging the system health 🕰️`. This is a simulated log message; it does not measure system health or write a log file.
+- `threading.Thread(target=background_worker, daemon=True).start()` starts that function as a daemon thread before the asyncio loop runs.
+- `fetch_orders()` awaits a three-second asynchronous sleep, then prints `🎁 order fetched`. It simulates fetching rather than contacting an order service.
+- `asyncio.run(fetch_orders())` drives the coroutine while the background thread runs independently. The worker's `time.sleep(1)` pauses its own thread rather than the event-loop thread.
+
+A possible output is:
+
+```text
+Logging the system health 🕰️
+Logging the system health 🕰️
+🎁 order fetched
+```
+
+The background message count and ordering can vary; another message may appear near the three-second boundary. After the coroutine finishes and the main program exits, Python does not wait for the daemon thread's infinite loop to finish. The worker stops as the interpreter shuts down and does not continue running after the program exits.
+
+There is no `join()` for this worker. A non-daemon thread running the same endless loop would keep the program alive after `fetch_orders()` returns. This example illustrates the lifecycle of a background daemon worker.
+
+Examples 05–06 use only Python's standard library and require no new packages.
+
 ## Relationship to section 17
 
-Asyncio coordinates these coroutines in one event-loop thread. A coroutine yields control at an asynchronous wait so another ready task can make progress. It does not automatically create a separate thread or process for each coroutine. Example 04 explicitly adds a worker thread through an executor to handle its blocking function.
+Asyncio coordinates these coroutines in one event-loop thread. A coroutine yields control at an asynchronous wait so another ready task can make progress. It does not automatically create a separate thread or process for each coroutine. Examples 04–05 explicitly submit functions to thread and process executors, while example 06 adds a background daemon thread.
 
-This makes asynchronous HTTP waiting useful for overlapping requests. CPU-heavy Python loops or blocking calls still occupy the event-loop thread; adding `async def` alone does not make them run in parallel on multiple CPU cores.
+This makes asynchronous HTTP waiting useful for overlapping requests. CPU-heavy Python loops or blocking calls executed directly inside a coroutine occupy the event-loop thread; adding `async def` alone does not make them run in parallel on multiple CPU cores.
 
 ## Useful links and package sources
 
 - [Python asyncio documentation](https://docs.python.org/3/library/asyncio.html): the standard-library overview and entry point for the official guides.
-- [run_in_executor reference](https://docs.python.org/3/library/asyncio-eventloop.html#asyncio.loop.run_in_executor): submitting blocking work and awaiting its result in example 04.
+- [run_in_executor reference](https://docs.python.org/3/library/asyncio-eventloop.html#asyncio.loop.run_in_executor): submitting work to thread or process executors and awaiting results in examples 04–05.
 - [ThreadPoolExecutor reference](https://docs.python.org/3/library/concurrent.futures.html#threadpoolexecutor): managed worker threads from the standard library.
+- [ProcessPoolExecutor reference](https://docs.python.org/3/library/concurrent.futures.html#processpoolexecutor): worker processes used in example 05.
+- [Daemon thread reference](https://docs.python.org/3/library/threading.html#threading.Thread.daemon): background-thread shutdown behavior in example 06.
+- [The `__main__` environment](https://docs.python.org/3/library/__main__.html): the startup guard used by the process-pool example.
 - [aiohttp client quickstart](https://docs.aiohttp.org/en/stable/client_quickstart.html): sessions, HTTP requests, and asynchronous response handling.
 - [aiohttp documentation](https://docs.aiohttp.org/en/stable/): the HTTP library's official website and reference.
 - [aiohttp — GitHub](https://github.com/aio-libs/aiohttp): official source repository for the additional package used in example 03.
-- [CPython — GitHub](https://github.com/python/cpython): Python's reference implementation, including the standard-library `asyncio` module.
+- [CPython — GitHub](https://github.com/python/cpython): Python's reference implementation, including `asyncio`, `threading`, and `concurrent.futures`.
 - [httpbin](https://httpbin.org/): the HTTP test service used by example 03.

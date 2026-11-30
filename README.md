@@ -25,7 +25,7 @@ My Python learning repository, starting with the basics and adding exercises as 
 | [11_exceptions](11_exceptions/README.md) | Built-in and custom exceptions, tracebacks, input validation, chai billing, and file handling with `try`, `except`, `else`, `finally`, and `raise`. Section in progress. |
 | [challenges](challenges/README.md) | Projects covering utilities, data handling, web scraping, automation, data science, and Flask web apps, including `06_url_shortener` from Udemy section 16, days 46–52. The challenge index lists groups, projects, and progress. |
 | [12_threads_concurrency](12_threads_concurrency/README.md) | Udemy section 17: threads, processes, concurrency, parallelism, and the GIL. Examples 01–12 cover CPU-bound work, concurrent downloads, locks, process queues, and shared values. |
-| [13_async_python](13_async_python/README.md) | Udemy section 18: asyncio, coroutines, concurrent HTTP requests, and offloading blocking work with ThreadPoolExecutor in examples 01–04. Current section. |
+| [13_async_python](13_async_python/README.md) | Udemy section 18: asyncio, coroutines, concurrent HTTP requests, thread and process executors, and background daemon threads in examples 01–06. Current section. |
 
 Start with **01_starter**, the first folder in this project. Detailed explanations, running instructions, and expected output are documented in the corresponding lesson, project, or challenge-group README files. New folders will be added to this overview as the course progresses.
 
@@ -104,7 +104,9 @@ Day 9 imports `schedule` without using it to schedule jobs; Day 8 uses it active
 - [Reading and writing files](https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files) — an introduction to file modes, writing text, and closing files with `with` or `close()`.
 - [Python virtual environments (`venv`)](https://docs.python.org/3/tutorial/venv.html) — an official introduction to creating and activating project environments and managing their packages.
 - [Python asyncio](https://docs.python.org/3/library/asyncio.html) — coroutines, event loops, and asynchronous waiting in section 18.
-- [Asyncio executor calls](https://docs.python.org/3/library/asyncio-eventloop.html#asyncio.loop.run_in_executor) — running blocking functions in a worker thread, as demonstrated with ThreadPoolExecutor in example 04.
+- [Asyncio executor calls](https://docs.python.org/3/library/asyncio-eventloop.html#asyncio.loop.run_in_executor) — awaiting worker-thread or worker-process results in examples 04–05.
+- [ProcessPoolExecutor](https://docs.python.org/3/library/concurrent.futures.html#processpoolexecutor) — the process pool used by the asyncio example 05.
+- [Daemon threads](https://docs.python.org/3/library/threading.html#threading.Thread.daemon) — background-thread lifetime and shutdown in asyncio example 06.
 - [aiohttp client quickstart](https://docs.aiohttp.org/en/stable/client_quickstart.html) — asynchronous HTTP sessions and requests in example 03 of section 18.
 - [Python threading](https://docs.python.org/3/library/threading.html) — standard-library threads, starting work, and waiting with `join()` in section 17.
 - [Python thread locks](https://docs.python.org/3/library/threading.html#lock-objects) — synchronizing updates to the shared counter in example 08.
