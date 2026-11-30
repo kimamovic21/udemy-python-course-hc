@@ -2,7 +2,7 @@
 
 This folder corresponds to **Udemy section 18: Asyncio in Python** and follows [Threads, Processes, and Concurrency](../12_threads_concurrency/README.md). The local folder number is `13`; the course section number is `18`.
 
-**Status: in progress — current course section.** Examples 01–06 cover coroutines, asynchronous HTTP requests, thread and process executors, and a background daemon thread.
+**Status: in progress — current course section.** Examples 01–08 cover coroutines, asynchronous HTTP requests, thread and process executors, and the lifetimes of daemon and non-daemon workers.
 
 [Main project overview](../README.md#folder-overview)
 
@@ -16,6 +16,8 @@ This folder corresponds to **Udemy section 18: Asyncio in Python** and follows [
 | [04_thread_async.py](04_thread_async.py) | Offloading a blocking stock check to `ThreadPoolExecutor` and awaiting its result with `run_in_executor()`. |
 | [05_process_async.py](05_process_async.py) | Awaiting a worker-process result with `ProcessPoolExecutor` and guarding startup on Windows. |
 | [06_bgworker.py](06_bgworker.py) | Running a background daemon thread alongside an asyncio coroutine and observing program shutdown. |
+| [07_daemon.py](07_daemon.py) | Starting an infinite daemon monitor and observing immediate main-program completion. |
+| [08_non_daemon.py](08_non_daemon.py) | Observing how a non-daemon monitor keeps the process alive after the main code finishes. |
 
 Keep future numbered examples in course order. Video-progress notes remain in `documentation.txt`, maintained by the repository owner.
 
@@ -38,9 +40,13 @@ python "13_async_python/03_async_three.py"
 python "13_async_python/04_thread_async.py"
 python "13_async_python/05_process_async.py"
 python "13_async_python/06_bgworker.py"
+python "13_async_python/07_daemon.py"
+python "13_async_python/08_non_daemon.py"
 ```
 
 Opening a script and pressing **Ctrl + S** also runs it through the existing Python Run on Save configuration. Output appears in the terminal; no browser server is started. These examples do not create data files or save HTTP responses to disk. Example 03 requires an internet connection.
+
+Example 08 runs indefinitely after its main message because its non-daemon worker never finishes. Stop that run manually before starting another example; see its lifecycle explanation below.
 
 ## 01: A coroutine and asynchronous waiting
 
@@ -143,9 +149,43 @@ There is no `join()` for this worker. A non-daemon thread running the same endle
 
 Examples 05–06 use only Python's standard library and require no new packages.
 
+## 07: A daemon worker and immediate main-program exit
+
+[07_daemon.py](07_daemon.py) starts `monitor_tea_temp()` in a thread with `daemon=True`. The worker prints `Monitoring tea temperature...`, sleeps for two seconds, and repeats indefinitely.
+
+The main thread immediately prints `Main program done` and reaches the end of the script. There is no `join()` or asynchronous task keeping it active. Once no non-daemon threads remain, the interpreter can shut down without waiting for the monitor's loop.
+
+The worker may print before the main message, but repeated monitoring output is not guaranteed because the main program finishes so quickly. Unlike example 06, there is no three-second coroutine to keep the program active. The worker stops during interpreter shutdown and does not continue after the program exits.
+
+The function simulates monitoring with a printed message; it does not read an actual temperature or create a log file.
+
+## 08: A non-daemon worker keeps the program active
+
+[08_non_daemon.py](08_non_daemon.py) uses the same monitoring function but creates the thread without specifying `daemon=True`:
+
+```python
+t = threading.Thread(target=monitor_tea_temp)
+```
+
+A new thread inherits its creator's daemon status. Here the creator is the non-daemon main thread, so the monitor is also non-daemon.
+
+After `Main program done` appears, the worker continues printing its monitoring message roughly every two seconds. Reaching the end of the main script does not terminate this worker: Python waits for non-daemon threads to finish, and this worker's loop has no exit condition.
+
+Stop the run manually with **Ctrl + C** in the terminal. If it remains active, use VS Code's **Kill Terminal** control to end that run. The example does not implement a stop signal or a finite iteration count. It saves no files and does not measure real temperatures.
+
+### Comparing worker lifetimes
+
+| Example | Worker type | What happens when the main code finishes? |
+| --- | --- | --- |
+| 06 | Daemon thread alongside an asyncio coroutine. | The coroutine completes after roughly three seconds; the daemon worker does not keep the program alive afterward. |
+| 07 | Daemon thread with no additional main-thread wait. | The program can exit immediately after its main message. |
+| 08 | Non-daemon thread with an infinite loop. | The program remains active until the worker or its process is explicitly stopped. |
+
+Examples 07–08 use plain threading rather than asyncio coroutines. They isolate the thread-lifecycle behavior relevant to the background-worker example. Both use only the standard-library `threading` and `time` modules.
+
 ## Relationship to section 17
 
-Asyncio coordinates these coroutines in one event-loop thread. A coroutine yields control at an asynchronous wait so another ready task can make progress. It does not automatically create a separate thread or process for each coroutine. Examples 04–05 explicitly submit functions to thread and process executors, while example 06 adds a background daemon thread.
+Asyncio coordinates these coroutines in one event-loop thread. A coroutine yields control at an asynchronous wait so another ready task can make progress. It does not automatically create a separate thread or process for each coroutine. Examples 04–05 explicitly submit functions to thread and process executors, while example 06 adds a background daemon thread. Examples 07–08 then use plain threading to compare daemon and non-daemon shutdown behavior.
 
 This makes asynchronous HTTP waiting useful for overlapping requests. CPU-heavy Python loops or blocking calls executed directly inside a coroutine occupy the event-loop thread; adding `async def` alone does not make them run in parallel on multiple CPU cores.
 
@@ -155,7 +195,7 @@ This makes asynchronous HTTP waiting useful for overlapping requests. CPU-heavy 
 - [run_in_executor reference](https://docs.python.org/3/library/asyncio-eventloop.html#asyncio.loop.run_in_executor): submitting work to thread or process executors and awaiting results in examples 04–05.
 - [ThreadPoolExecutor reference](https://docs.python.org/3/library/concurrent.futures.html#threadpoolexecutor): managed worker threads from the standard library.
 - [ProcessPoolExecutor reference](https://docs.python.org/3/library/concurrent.futures.html#processpoolexecutor): worker processes used in example 05.
-- [Daemon thread reference](https://docs.python.org/3/library/threading.html#threading.Thread.daemon): background-thread shutdown behavior in example 06.
+- [Daemon thread reference](https://docs.python.org/3/library/threading.html#threading.Thread.daemon): inherited daemon status and shutdown behavior compared in examples 06–08.
 - [The `__main__` environment](https://docs.python.org/3/library/__main__.html): the startup guard used by the process-pool example.
 - [aiohttp client quickstart](https://docs.aiohttp.org/en/stable/client_quickstart.html): sessions, HTTP requests, and asynchronous response handling.
 - [aiohttp documentation](https://docs.aiohttp.org/en/stable/): the HTTP library's official website and reference.
