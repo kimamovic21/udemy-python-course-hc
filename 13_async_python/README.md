@@ -2,7 +2,7 @@
 
 This folder corresponds to **Udemy section 18: Asyncio in Python** and follows [Threads, Processes, and Concurrency](../12_threads_concurrency/README.md). The local folder number is `13`; the course section number is `18`.
 
-**Status: in progress — current course section.** Examples 01–08 cover coroutines, asynchronous HTTP requests, thread and process executors, and the lifetimes of daemon and non-daemon workers.
+**Status: in progress — current course section.** Examples 01–10 cover coroutines, asynchronous HTTP requests, executors, thread lifetimes, race conditions, and possible deadlocks.
 
 [Main project overview](../README.md#folder-overview)
 
@@ -18,6 +18,8 @@ This folder corresponds to **Udemy section 18: Asyncio in Python** and follows [
 | [06_bgworker.py](06_bgworker.py) | Running a background daemon thread alongside an asyncio coroutine and observing program shutdown. |
 | [07_daemon.py](07_daemon.py) | Starting an infinite daemon monitor and observing immediate main-program completion. |
 | [08_non_daemon.py](08_non_daemon.py) | Observing how a non-daemon monitor keeps the process alive after the main code finishes. |
+| [09_race_condition.py](09_race_condition.py) | Two threads updating shared stock without a lock and discussing race-condition risks. |
+| [10_deadlock.py](10_deadlock.py) | Two threads acquiring locks in opposite order, creating a possible circular wait. |
 
 Keep future numbered examples in course order. Video-progress notes remain in `documentation.txt`, maintained by the repository owner.
 
@@ -42,11 +44,13 @@ python "13_async_python/05_process_async.py"
 python "13_async_python/06_bgworker.py"
 python "13_async_python/07_daemon.py"
 python "13_async_python/08_non_daemon.py"
+python "13_async_python/09_race_condition.py"
+python "13_async_python/10_deadlock.py"
 ```
 
 Opening a script and pressing **Ctrl + S** also runs it through the existing Python Run on Save configuration. Output appears in the terminal; no browser server is started. These examples do not create data files or save HTTP responses to disk. Example 03 requires an internet connection.
 
-Example 08 runs indefinitely after its main message because its non-daemon worker never finishes. Stop that run manually before starting another example; see its lifecycle explanation below.
+Example 08 runs indefinitely after its main message because its non-daemon worker never finishes. Example 10 can also remain active if its workers deadlock. Stop a stalled or endless run manually before starting another example; see the explanations below.
 
 ## 01: A coroutine and asynchronous waiting
 
@@ -183,9 +187,56 @@ Stop the run manually with **Ctrl + C** in the terminal. If it remains active, u
 
 Examples 07–08 use plain threading rather than asyncio coroutines. They isolate the thread-lifecycle behavior relevant to the background-worker example. Both use only the standard-library `threading` and `time` modules.
 
+## 09: An unsynchronized shared counter
+
+[09_race_condition.py](09_race_condition.py) starts two threads that call `restock()`. Both update the same global `chai_stock` variable, initialized to zero.
+
+Each worker performs 100,000 increments. The main thread starts both workers, joins them, and prints the final stock. The arithmetic target is `2 × 100,000 = 200,000`, so one possible output is:
+
+```text
+Chai stock:  200000
+```
+
+There is no lock around `chai_stock += 1`. Updating shared state involves reading the current value, computing a new value, and storing it. If two workers' updates interleave, one update can overwrite another. This is a race-condition risk: correctness depends on how operations are scheduled.
+
+For example, two workers could both read a value of 10 and both store 11, losing one increment instead of reaching 12. This illustrates the read-modify-write problem; it does not mean the current short script must visibly fail on every interpreter or run.
+
+Some Python versions and execution patterns may consistently produce `200000`. Repeatedly seeing the arithmetic target is not a portable guarantee that the unsynchronized update is safe. The locked counter in section 17's [example 08](../12_threads_concurrency/08_thread_lock.py) shows the explicit synchronization approach. The current example is preserved without adding that lock.
+
+## 10: Opposite lock order and possible deadlock
+
+[10_deadlock.py](10_deadlock.py) creates two locks and two worker threads:
+
+| Worker | First lock | Second lock |
+| --- | --- | --- |
+| `task1()` | `lock_a` | `lock_b` |
+| `task2()` | `lock_b` | `lock_a` |
+
+Each worker keeps its first lock while trying to acquire the second. A deadlock can occur if `task1` holds A and `task2` holds B: each waits for the lock held by the other, and neither reaches the end of its outer `with` block to release its first lock.
+
+A stalled run might print:
+
+```text
+Task 1 acquired lock a
+Task 2 acquired lock b
+```
+
+It can then remain active without further progress. Deadlock is possible rather than guaranteed: one worker may acquire both locks, finish, and release them before the other obtains its first lock.
+
+The code does not call `join()`, but its workers are non-daemon threads created by the main thread. They can keep the interpreter alive if they are stuck waiting. Interrupt the run with **Ctrl + C**; if it remains active, stop it with VS Code's **Kill Terminal** control.
+
+A prevention strategy is to acquire multiple locks in the same order everywhere, such as A followed by B in both functions. The supplied Python example retains the opposing order to illustrate the problem.
+
+### Race condition versus deadlock
+
+- **Race condition:** the outcome of shared updates depends on the execution order, potentially producing an incorrect value.
+- **Deadlock:** workers cannot make progress because they are waiting for resources held by one another.
+
+Examples 09–10 use only `threading`, require no additional packages, and create no output files.
+
 ## Relationship to section 17
 
-Asyncio coordinates these coroutines in one event-loop thread. A coroutine yields control at an asynchronous wait so another ready task can make progress. It does not automatically create a separate thread or process for each coroutine. Examples 04–05 explicitly submit functions to thread and process executors, while example 06 adds a background daemon thread. Examples 07–08 then use plain threading to compare daemon and non-daemon shutdown behavior.
+Asyncio coordinates these coroutines in one event-loop thread. A coroutine yields control at an asynchronous wait so another ready task can make progress. It does not automatically create a separate thread or process for each coroutine. Examples 04–05 explicitly submit functions to thread and process executors, while example 06 adds a background daemon thread. Examples 07–10 use plain threading to explore daemon/non-daemon lifetimes, unsynchronized updates, and lock ordering.
 
 This makes asynchronous HTTP waiting useful for overlapping requests. CPU-heavy Python loops or blocking calls executed directly inside a coroutine occupy the event-loop thread; adding `async def` alone does not make them run in parallel on multiple CPU cores.
 
@@ -196,6 +247,8 @@ This makes asynchronous HTTP waiting useful for overlapping requests. CPU-heavy 
 - [ThreadPoolExecutor reference](https://docs.python.org/3/library/concurrent.futures.html#threadpoolexecutor): managed worker threads from the standard library.
 - [ProcessPoolExecutor reference](https://docs.python.org/3/library/concurrent.futures.html#processpoolexecutor): worker processes used in example 05.
 - [Daemon thread reference](https://docs.python.org/3/library/threading.html#threading.Thread.daemon): inherited daemon status and shutdown behavior compared in examples 06–08.
+- [Lock objects](https://docs.python.org/3/library/threading.html#lock-objects): acquiring locks, waiting, and releasing them, relevant to examples 09–10.
+- [Shared global mutations and thread safety](https://docs.python.org/3/faq/library.html#what-kinds-of-global-value-mutation-are-thread-safe): background on shared updates and synchronization for example 09.
 - [The `__main__` environment](https://docs.python.org/3/library/__main__.html): the startup guard used by the process-pool example.
 - [aiohttp client quickstart](https://docs.aiohttp.org/en/stable/client_quickstart.html): sessions, HTTP requests, and asynchronous response handling.
 - [aiohttp documentation](https://docs.aiohttp.org/en/stable/): the HTTP library's official website and reference.

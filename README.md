@@ -25,7 +25,7 @@ My Python learning repository, starting with the basics and adding exercises as 
 | [11_exceptions](11_exceptions/README.md) | Built-in and custom exceptions, tracebacks, input validation, chai billing, and file handling with `try`, `except`, `else`, `finally`, and `raise`. Section in progress. |
 | [challenges](challenges/README.md) | Projects covering utilities, data handling, web scraping, automation, data science, and Flask web apps, including `06_url_shortener` from Udemy section 16, days 46–52. The challenge index lists groups, projects, and progress. |
 | [12_threads_concurrency](12_threads_concurrency/README.md) | Udemy section 17: threads, processes, concurrency, parallelism, and the GIL. Examples 01–12 cover CPU-bound work, concurrent downloads, locks, process queues, and shared values. |
-| [13_async_python](13_async_python/README.md) | Udemy section 18: asyncio, coroutines, concurrent HTTP requests, thread and process executors, and daemon versus non-daemon worker lifetimes in examples 01–08. Current section. |
+| [13_async_python](13_async_python/README.md) | Udemy section 18: asyncio, concurrent HTTP requests, executors, daemon/non-daemon lifetimes, race conditions, and possible deadlocks in examples 01–10. Current section. |
 
 Start with **01_starter**, the first folder in this project. Detailed explanations, running instructions, and expected output are documented in the corresponding lesson, project, or challenge-group README files. New folders will be added to this overview as the course progresses.
 
@@ -109,7 +109,8 @@ Day 9 imports `schedule` without using it to schedule jobs; Day 8 uses it active
 - [Daemon threads](https://docs.python.org/3/library/threading.html#threading.Thread.daemon) — background-thread lifetime, inherited daemon status, and daemon/non-daemon shutdown in section 18, examples 06–08.
 - [aiohttp client quickstart](https://docs.aiohttp.org/en/stable/client_quickstart.html) — asynchronous HTTP sessions and requests in example 03 of section 18.
 - [Python threading](https://docs.python.org/3/library/threading.html) — standard-library threads, starting work, and waiting with `join()` in section 17.
-- [Python thread locks](https://docs.python.org/3/library/threading.html#lock-objects) — synchronizing updates to the shared counter in example 08.
+- [Python thread locks](https://docs.python.org/3/library/threading.html#lock-objects) — synchronizing shared updates in section 17 and understanding multiple-lock acquisition in section 18.
+- [Shared global mutations and thread safety](https://docs.python.org/3/faq/library.html#what-kinds-of-global-value-mutation-are-thread-safe) — background for the unsynchronized stock-counter example in section 18.
 - [Requests quickstart](https://requests.readthedocs.io/en/latest/user/quickstart/) — HTTP responses and binary content used by the threaded image downloads in example 07.
 - [Python GIL — Real Python](https://realpython.com/python-gil/) — background reading for section 17, examples 03–04; see the lesson README for modern CPython build differences and timing limitations.
 - [Python multiprocessing](https://docs.python.org/3/library/multiprocessing.html) — worker processes, arguments, the main guard, and CPU-bound work in section 17.
