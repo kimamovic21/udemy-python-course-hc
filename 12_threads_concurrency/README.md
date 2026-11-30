@@ -2,7 +2,7 @@
 
 This folder corresponds to **Udemy section 17** and follows the projects in [challenges](../challenges/README.md), ending with the Flask URL Shortener. The local folder number is `12`; the course section number is `17`.
 
-**Status: in progress — current course section.** Examples 01–12 cover threads, processes, the GIL, concurrent downloads, locking, CPU-bound summation, queue-based messages, and a shared process counter.
+**Status: documented through example 12.** Examples 01–12 cover threads, processes, the GIL, concurrent downloads, locking, CPU-bound summation, queue-based messages, and a shared process counter. The course continues with [Asyncio in Python](../13_async_python/README.md), Udemy section 18.
 
 [Main project overview](../README.md#folder-overview)
 

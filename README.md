@@ -24,11 +24,12 @@ My Python learning repository, starting with the basics and adding exercises as 
 | [10_oop](10_oop/README.md) | Classes, objects, attributes, inheritance, composition, MRO, instance, static, and class methods, and properties with validation. Exercises 26–27: a device tracker and vehicle rental system; section in progress. |
 | [11_exceptions](11_exceptions/README.md) | Built-in and custom exceptions, tracebacks, input validation, chai billing, and file handling with `try`, `except`, `else`, `finally`, and `raise`. Section in progress. |
 | [challenges](challenges/README.md) | Projects covering utilities, data handling, web scraping, automation, data science, and Flask web apps, including `06_url_shortener` from Udemy section 16, days 46–52. The challenge index lists groups, projects, and progress. |
-| [12_threads_concurrency](12_threads_concurrency/README.md) | Udemy section 17: threads, processes, concurrency, parallelism, and the GIL. Examples 01–12 cover CPU-bound work, concurrent downloads, locks, process queues, and shared values. Current section. |
+| [12_threads_concurrency](12_threads_concurrency/README.md) | Udemy section 17: threads, processes, concurrency, parallelism, and the GIL. Examples 01–12 cover CPU-bound work, concurrent downloads, locks, process queues, and shared values. |
+| [13_async_python](13_async_python/README.md) | Udemy section 18: asyncio, coroutines, asynchronous waits, gathering concurrent work, and HTTP requests with aiohttp in examples 01–03. Current section. |
 
 Start with **01_starter**, the first folder in this project. Detailed explanations, running instructions, and expected output are documented in the corresponding lesson, project, or challenge-group README files. New folders will be added to this overview as the course progresses.
 
-After **11_exceptions**, work through the groups in the [challenge index](challenges/README.md#challenge-groups), then continue with [12_threads_concurrency](12_threads_concurrency/README.md), which corresponds to Udemy section 17. Follow the documented learning order even if your editor sorts the folders differently.
+After **11_exceptions**, work through the groups in the [challenge index](challenges/README.md#challenge-groups), then continue with [12_threads_concurrency](12_threads_concurrency/README.md), Udemy section 17, followed by [13_async_python](13_async_python/README.md), section 18. Follow the documented learning order even if your editor sorts the folders differently.
 
 ## Video-only topic: Virtual environments (`venv`)
 
@@ -78,6 +79,7 @@ These third-party packages are directly imported by the Python examples. Follow 
 | scikit-learn | `sklearn.linear_model`, `sklearn.pipeline`, `sklearn.feature_extraction.text`, `sklearn.model_selection`, `sklearn.metrics.pairwise` | [GitHub](https://github.com/scikit-learn/scikit-learn) |
 | Streamlit | `streamlit` | [GitHub](https://github.com/streamlit/streamlit) |
 | Flask | `flask` | [GitHub](https://github.com/pallets/flask) |
+| aiohttp | `aiohttp` | [GitHub](https://github.com/aio-libs/aiohttp) |
 
 Flask support packages: the [URL Shortener package guide](challenges/06_url_shortener/README.md#flask-packages-and-their-sources) links the official documentation and GitHub repositories for Flask, Werkzeug, Jinja2, MarkupSafe, Click, ItsDangerous, and Blinker. The supporting packages are framework dependencies rather than direct imports in the lesson code.
 
@@ -85,7 +87,7 @@ Notebook support: [ipykernel — GitHub](https://github.com/ipython/ipykernel) p
 
 Beautiful Soup's [official project page](https://www.crummy.com/software/BeautifulSoup/) links to Launchpad rather than GitHub. For `wget`, PyPI metadata still lists an unavailable Bitbucket homepage; the PyPI page provides the source archive, and no official GitHub repository was confirmed. These entries do not point to unofficial GitHub mirrors.
 
-Modules such as `csv`, `json`, `pathlib`, `datetime`, `sqlite3`, `functools`, `textwrap`, `threading`, `multiprocessing`, and `time` belong to Python's standard library. Their Python implementation and bindings are in [CPython on GitHub](https://github.com/python/cpython); they are not additional pip dependencies. Local modules such as `recipes.flavors` are part of this repository.
+Modules such as `csv`, `json`, `pathlib`, `datetime`, `sqlite3`, `functools`, `textwrap`, `threading`, `multiprocessing`, `asyncio`, and `time` belong to Python's standard library. Their Python implementation and bindings are in [CPython on GitHub](https://github.com/python/cpython); they are not additional pip dependencies. Local modules such as `recipes.flavors` are part of this repository.
 
 Day 9 imports `schedule` without using it to schedule jobs; Day 8 uses it actively. Package links are also listed in the relevant lesson and challenge-group READMEs.
 
@@ -101,6 +103,8 @@ Day 9 imports `schedule` without using it to schedule jobs; Day 8 uses it active
 - [Python errors and exceptions](https://docs.python.org/3/tutorial/errors.html) — official examples of reading tracebacks, handling specific exceptions, raising errors, and defining custom exceptions.
 - [Reading and writing files](https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files) — an introduction to file modes, writing text, and closing files with `with` or `close()`.
 - [Python virtual environments (`venv`)](https://docs.python.org/3/tutorial/venv.html) — an official introduction to creating and activating project environments and managing their packages.
+- [Python asyncio](https://docs.python.org/3/library/asyncio.html) — coroutines, event loops, and asynchronous waiting in section 18.
+- [aiohttp client quickstart](https://docs.aiohttp.org/en/stable/client_quickstart.html) — asynchronous HTTP sessions and requests in example 03 of section 18.
 - [Python threading](https://docs.python.org/3/library/threading.html) — standard-library threads, starting work, and waiting with `join()` in section 17.
 - [Python thread locks](https://docs.python.org/3/library/threading.html#lock-objects) — synchronizing updates to the shared counter in example 08.
 - [Requests quickstart](https://requests.readthedocs.io/en/latest/user/quickstart/) — HTTP responses and binary content used by the threaded image downloads in example 07.

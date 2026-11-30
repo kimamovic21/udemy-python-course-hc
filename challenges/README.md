@@ -2,13 +2,13 @@
 
 This part of the course puts the earlier Python lessons into practice through projects. Use this README as the index for challenge groups. Each group's README explains its learning order and links to project documentation. In `02_data_handling`, `03_web_scraping`, `04_automation`, and `05_data_science`, each added lesson has its own folder and README. `06_url_shortener` keeps one application together across several course days.
 
-**Status: documented project checkpoints.** The first group has local days 1–11, `02_data_handling`, `03_web_scraping`, and `05_data_science` have local days 1–10 documented, and `04_automation` has local days 1–4 documented. The latest challenge project is [06_url_shortener](06_url_shortener/README.md), corresponding to Udemy section 16, days 46–52. Individual project guides describe current behavior and remaining challenge features. The course now continues in [12_threads_concurrency](../12_threads_concurrency/README.md), Udemy section 17.
+**Status: documented project checkpoints.** The first group has local days 1–11, `02_data_handling`, `03_web_scraping`, and `05_data_science` have local days 1–10 documented, and `04_automation` has local days 1–4 documented. The latest challenge project is [06_url_shortener](06_url_shortener/README.md), corresponding to Udemy section 16, days 46–52. Individual project guides describe current behavior and remaining challenge features. After the challenge groups, continue with [12_threads_concurrency](../12_threads_concurrency/README.md), Udemy section 17, and then [13_async_python](../13_async_python/README.md), the current section 18.
 
 ## Learning order
 
 1. Work through the numbered lesson folders up to `11_exceptions`.
 2. Complete the challenge groups in order: `01_utilities`, `02_data_handling`, `03_web_scraping`, `04_automation`, `05_data_science`, then `06_url_shortener`. Follow local project numbers where present; the URL Shortener is one application rather than separate daily folders.
-3. After the challenge groups, continue with [12_threads_concurrency](../12_threads_concurrency/README.md), corresponding to Udemy section 17.
+3. After the challenge groups, continue with [12_threads_concurrency](../12_threads_concurrency/README.md), Udemy section 17, then [13_async_python](../13_async_python/README.md), section 18.
 
 Follow this order even if your editor sorts the folders differently.
 
