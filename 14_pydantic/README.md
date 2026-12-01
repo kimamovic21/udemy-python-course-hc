@@ -2,7 +2,7 @@
 
 This folder corresponds to **Udemy section 19: All that you should know about Pydantic** and follows [Asyncio in Python](../13_async_python/README.md). The local folder number is `14`; the course section number is `19`.
 
-**Status: in progress — current course section.** The examples introduce runtime validation, required fields, defaults, collections, optional values, and constrained employee fields with schema metadata.
+**Status: in progress — current course section.** The examples introduce runtime validation, field constraints and defaults, typed collections, schema metadata, and custom field/model validators.
 
 [Main project overview](../README.md#folder-overview)
 
@@ -16,6 +16,7 @@ Start with [01_basics/first_model.py](01_basics/first_model.py). **This was the 
 | [01_basics/product_model.py](01_basics/product_model.py) | Continue with a product model: required fields, the `in_stock=True` default, and errors for missing `id` and `price`. |
 | [01_basics/field_example.py](01_basics/field_example.py) | Continue with `Cart` and `BlogPost`: typed collections, optional values, dictionary unpacking, and printing a validated cart. |
 | [01_basics/employee_model.py](01_basics/employee_model.py) | Continue with `Field` length limits, salary bounds, defaults, and JSON Schema examples. The original code is preserved below. |
+| [01_basics/field_validation.py](01_basics/field_validation.py) | Custom username and password-matching validators, successful inputs, and caught validation errors with terminal output. Original code is preserved below. |
 
 New examples will be documented as the section grows. Video-progress notes remain in `documentation.txt`, maintained by the repository owner.
 
@@ -29,13 +30,14 @@ python "14_pydantic/01_basics/first_model.py"
 python "14_pydantic/01_basics/product_model.py"
 python "14_pydantic/01_basics/field_example.py"
 python "14_pydantic/01_basics/employee_model.py"
+python "14_pydantic/01_basics/field_validation.py"
 ```
 
 The missing-package fix was verified with Python 3.15 and Pydantic 2.14.4. Opening the file and pressing **Ctrl + S** also uses the existing Python Run on Save configuration.
 
 If Pylance still reports an unresolved import, use **Python: Select Interpreter** to select the same environment used for installation. Compare it with `python -c "import sys; print(sys.executable)"` in the terminal. Reload the VS Code window if needed.
 
-Run the scripts separately. The current user example demonstrates an invalid ID; the product example demonstrates missing required fields. Their validation errors are explained below. The field example successfully creates and prints a cart. The employee example creates a valid employee and prints its fields, default department, and skills. None of these scripts creates files or needs a browser or network connection after installation.
+Run the scripts separately. The current user example demonstrates an invalid ID; the product example demonstrates missing required fields. Their validation errors are explained below. The field example successfully creates and prints a cart. The employee example creates a valid employee and prints its fields, default department, and skills. The custom-validator example prints successful cases and catches its intentionally invalid inputs to show concise error messages. None of these scripts creates files or needs a browser or network connection after installation.
 
 ## How the first model works
 
@@ -212,9 +214,67 @@ The original `User` definition uses `regex=`, which was removed from `Field` in 
 
 The original `examples="Hitesh Choudhary"` passes a string where the documented `examples` argument expects a list. The comment's version instead stores an `example` through `json_schema_extra`. The `examples` parameter itself is still supported.
 
+## Custom field and model validators
+
+Continue with [01_basics/field_validation.py](01_basics/field_validation.py), after the employee model.
+
+- `User` validates `username` with `@field_validator("username")`. The explicitly declared class method receives the field value as `v`, rejects strings shorter than four characters, and returns an accepted value.
+- `SignupData` validates the relationship between `password` and `confirm_password` with `@model_validator(mode="after")`. This runs after the fields have been validated, receives the model instance as `self`, and returns that instance if the passwords match.
+- A raised `ValueError` becomes part of Pydantic's `ValidationError` when model construction fails.
+
+The original after-model validator used `cls, values`. Pydantic 2.12 deprecated this class-method form for `mode="after"`; it should be an instance method. The working code now uses `self.password`, `self.confirm_password`, and `return self`. The error message was also corrected to `Passwords do not match`.
+
+The runnable demo creates and prints `User(username="Kerim")`, confirms matching signup passwords, and then tries a short username and mismatched passwords. The invalid cases are caught as `ValidationError` and printed as concise messages, so the demonstration finishes without an unhandled traceback. The demo is inside `if __name__ == "__main__":`, so importing the models does not run it.
+
+### Demo output and error handling
+
+Running `field_validation.py` directly, or saving it with the configured Run on Save extension, displays:
+
+```text
+Valid user: username='Kerim'
+Matching passwords: validation passed
+Username validation failed: Value error, Username must be at least 4 characters
+Password validation failed: Value error, Passwords do not match
+```
+
+The first two lines show successful model creation. The last two show intentionally invalid inputs, handled by separate `try`/`except ValidationError` blocks. These messages are expected demonstration results, and the program finishes normally.
+
+`error.errors()` returns structured error details. `[0]["msg"]` selects the first error's message for a concise terminal display instead of printing the full traceback. This does not disable validation or create a valid model from the rejected input.
+
+### Original validator code
+
+The following code is preserved as it appeared before the compatibility fix:
+
+```python
+from pydantic import BaseModel, field_validator, model_validator
+
+
+class User(BaseModel):
+    username: str
+
+    @field_validator("username")
+    def username_length(cls, v):
+        if len(v) < 4:
+            raise ValueError("Username must be at least 4 characters")
+        return v
+
+
+class SignupData(BaseModel):
+    password: str
+    confirm_password: str
+
+    @model_validator(mode="after")
+    def password_match(cls, values):
+        if values.password != values.confirm_password:
+            raise ValueError("Password do not match")
+        return values
+```
+
 ## Useful links and package source
 
 - [Pydantic documentation](https://docs.pydantic.dev/latest/): official overview and guides.
+- [Field validators](https://docs.pydantic.dev/latest/concepts/validators/#field-validators): validating a single field and returning its accepted value.
+- [Model validators](https://docs.pydantic.dev/latest/concepts/validators/#model-validators): validating a model instance after field validation.
 - [Pydantic installation](https://docs.pydantic.dev/latest/install/): installing the package in a Python environment.
 - [Models](https://docs.pydantic.dev/latest/concepts/models/): `BaseModel`, fields, model creation, and validation.
 - [Field constraints and metadata](https://docs.pydantic.dev/latest/concepts/fields/): length limits, numeric bounds, and schema metadata used by the employee model.

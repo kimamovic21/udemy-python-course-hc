@@ -465,3 +465,5 @@ Section 19: All that you should know about Pydantic
 144. Mixing Pydantic and typing in Python
 
 145. Adding validations with Field
+
+146. Field and model validators in Python
