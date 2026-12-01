@@ -2,7 +2,7 @@
 
 This folder corresponds to **Udemy section 19: All that you should know about Pydantic** and follows [Asyncio in Python](../13_async_python/README.md). The local folder number is `14`; the course section number is `19`.
 
-**Status: in progress — current course section.** The user and product examples introduce `BaseModel`, runtime validation, required fields, and default values.
+**Status: in progress — current course section.** The user, product, cart, and blog-post models introduce runtime validation, required fields, defaults, collection types, and optional values.
 
 [Main project overview](../README.md#folder-overview)
 
@@ -14,6 +14,7 @@ Start with [01_basics/first_model.py](01_basics/first_model.py). **This was the 
 | --- | --- |
 | [01_basics/first_model.py](01_basics/first_model.py) | Video 141, **Why Pydantic is important**: define a user model, unpack input data, and observe validation of an invalid integer. |
 | [01_basics/product_model.py](01_basics/product_model.py) | Continue with a product model: required fields, the `in_stock=True` default, and errors for missing `id` and `price`. |
+| [01_basics/field_example.py](01_basics/field_example.py) | Continue with `Cart` and `BlogPost`: typed collections, optional values, dictionary unpacking, and printing a validated cart. |
 
 New examples will be documented as the section grows. Video-progress notes remain in `documentation.txt`, maintained by the repository owner.
 
@@ -25,13 +26,14 @@ Pydantic is a third-party package. Install it in the Python environment used to 
 python -m pip install pydantic
 python "14_pydantic/01_basics/first_model.py"
 python "14_pydantic/01_basics/product_model.py"
+python "14_pydantic/01_basics/field_example.py"
 ```
 
 The missing-package fix was verified with Python 3.15 and Pydantic 2.14.4. Opening the file and pressing **Ctrl + S** also uses the existing Python Run on Save configuration.
 
 If Pylance still reports an unresolved import, use **Python: Select Interpreter** to select the same environment used for installation. Compare it with `python -c "import sys; print(sys.executable)"` in the terminal. Reload the VS Code window if needed.
 
-Run the scripts separately. The current user example demonstrates an invalid ID; the product example demonstrates missing required fields. Their validation errors are explained below. Neither script creates files or needs a browser or network connection after installation.
+Run the scripts separately. The current user example demonstrates an invalid ID; the product example demonstrates missing required fields. Their validation errors are explained below. The field example successfully creates and prints a cart. None of these scripts creates files or needs a browser or network connection after installation.
 
 ## How the first model works
 
@@ -108,11 +110,52 @@ Product(id=3, name="keyboard", price=49.99)
 
 Its `in_stock` value would default to `True`. This valid alternative is a documentation example; the Python file keeps the supplied incomplete third input.
 
+## Collection fields, optional values, and dictionary unpacking
+
+Continue with [01_basics/field_example.py](01_basics/field_example.py), the third example in `01_basics`.
+
+The file defines two models:
+
+| Model | Fields and behavior |
+| --- | --- |
+| `Cart` | Required `user_id: int`, `items: List[str]`, and `quantities: Dict[str, int]`. |
+| `BlogPost` | Required `title: str` and `content: str`; `image_url: Optional[str] = None` accepts a string or `None` and defaults to `None` when omitted. |
+
+`List[str]` describes a list of strings, and `Dict[str, int]` describes a dictionary with string keys and integer values. `List`, `Dict`, and `Optional` come from Python's standard-library `typing` module and require no additional installation.
+
+The `= None` gives `image_url` its default. `Optional[str]` describes the accepted types; it does not by itself supply a default in Pydantic v2. The current script defines `BlogPost` but does not create or print a blog-post instance.
+
+The cart is built from `cart_data`:
+
+```python
+cart = Cart(**cart_data)
+print(cart)
+```
+
+Here `**` unpacks dictionary keys and values into named arguments. It is equivalent to:
+
+```python
+cart = Cart(
+    user_id=123,
+    items=["Laptop", "Mouse", "Keyboard"],
+    quantities={"laptop": 1, "mouse": 2, "keyboard": 3},
+)
+```
+
+Pydantic validates the field values, and the final `print(cart)` displays:
+
+```text
+user_id=123 items=['Laptop', 'Mouse', 'Keyboard'] quantities={'laptop': 1, 'mouse': 2, 'keyboard': 3}
+```
+
+The initial version created the cart without printing it, so a successful run had no terminal output. The added `print(cart)` makes the result visible. No files are created.
+
 ## Useful links and package source
 
 - [Pydantic documentation](https://docs.pydantic.dev/latest/): official overview and guides.
 - [Pydantic installation](https://docs.pydantic.dev/latest/install/): installing the package in a Python environment.
 - [Models](https://docs.pydantic.dev/latest/concepts/models/): `BaseModel`, fields, model creation, and validation.
-- [Field defaults](https://docs.pydantic.dev/latest/concepts/fields/#default-values): why omitting `in_stock` uses `True`.
+- [Field defaults](https://docs.pydantic.dev/latest/concepts/fields/#default-values): defaults such as `in_stock=True` and `image_url=None`, and how they differ from optional type annotations.
+- [Unpacking argument lists](https://docs.python.org/3/tutorial/controlflow.html#unpacking-argument-lists): passing dictionary entries as keyword arguments with `**`.
 - [Missing-field validation errors](https://docs.pydantic.dev/latest/errors/validation_errors/#missing): errors raised for required data absent from an input.
 - [Pydantic — GitHub](https://github.com/pydantic/pydantic): official source repository.
