@@ -459,3 +459,5 @@ Section 19: All that you should know about Pydantic
 141. Why Pydantic is important
 
 142. The foundation of Pydantic
+
+143. Pydantic default conversions
