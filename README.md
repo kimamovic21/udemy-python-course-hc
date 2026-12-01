@@ -25,11 +25,12 @@ My Python learning repository, starting with the basics and adding exercises as 
 | [11_exceptions](11_exceptions/README.md) | Built-in and custom exceptions, tracebacks, input validation, chai billing, and file handling with `try`, `except`, `else`, `finally`, and `raise`. Section in progress. |
 | [challenges](challenges/README.md) | Projects covering utilities, data handling, web scraping, automation, data science, and Flask web apps, including `06_url_shortener` from Udemy section 16, days 46–52. The challenge index lists groups, projects, and progress. |
 | [12_threads_concurrency](12_threads_concurrency/README.md) | Udemy section 17: threads, processes, concurrency, parallelism, and the GIL. Examples 01–12 cover CPU-bound work, concurrent downloads, locks, process queues, and shared values. |
-| [13_async_python](13_async_python/README.md) | Udemy section 18: asyncio, concurrent HTTP requests, executors, daemon/non-daemon lifetimes, race conditions, and possible deadlocks in examples 01–10. Current section. |
+| [13_async_python](13_async_python/README.md) | Udemy section 18: asyncio, concurrent HTTP requests, executors, daemon/non-daemon lifetimes, race conditions, and possible deadlocks in examples 01–10. |
+| [14_pydantic](14_pydantic/README.md) | Udemy section 19: data models and runtime validation with Pydantic. Start with `01_basics/first_model.py`, the first Python file created in this section. Current section. |
 
 Start with **01_starter**, the first folder in this project. Detailed explanations, running instructions, and expected output are documented in the corresponding lesson, project, or challenge-group README files. New folders will be added to this overview as the course progresses.
 
-After **11_exceptions**, work through the groups in the [challenge index](challenges/README.md#challenge-groups), then continue with [12_threads_concurrency](12_threads_concurrency/README.md), Udemy section 17, followed by [13_async_python](13_async_python/README.md), section 18. Follow the documented learning order even if your editor sorts the folders differently.
+After **11_exceptions**, work through the groups in the [challenge index](challenges/README.md#challenge-groups), then continue with [12_threads_concurrency](12_threads_concurrency/README.md), Udemy section 17, [13_async_python](13_async_python/README.md), section 18, and [14_pydantic](14_pydantic/README.md), section 19. Follow the documented learning order even if your editor sorts the folders differently.
 
 ## Video-only topic: Virtual environments (`venv`)
 
@@ -80,6 +81,7 @@ These third-party packages are directly imported by the Python examples. Follow 
 | Streamlit | `streamlit` | [GitHub](https://github.com/streamlit/streamlit) |
 | Flask | `flask` | [GitHub](https://github.com/pallets/flask) |
 | aiohttp | `aiohttp` | [GitHub](https://github.com/aio-libs/aiohttp) |
+| Pydantic | `pydantic` | [GitHub](https://github.com/pydantic/pydantic) |
 
 Flask support packages: the [URL Shortener package guide](challenges/06_url_shortener/README.md#flask-packages-and-their-sources) links the official documentation and GitHub repositories for Flask, Werkzeug, Jinja2, MarkupSafe, Click, ItsDangerous, and Blinker. The supporting packages are framework dependencies rather than direct imports in the lesson code.
 
@@ -103,6 +105,7 @@ Day 9 imports `schedule` without using it to schedule jobs; Day 8 uses it active
 - [Python errors and exceptions](https://docs.python.org/3/tutorial/errors.html) — official examples of reading tracebacks, handling specific exceptions, raising errors, and defining custom exceptions.
 - [Reading and writing files](https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files) — an introduction to file modes, writing text, and closing files with `with` or `close()`.
 - [Python virtual environments (`venv`)](https://docs.python.org/3/tutorial/venv.html) — an official introduction to creating and activating project environments and managing their packages.
+- [Pydantic documentation](https://docs.pydantic.dev/latest/) — models, fields, input conversion, and runtime validation in section 19.
 - [Python asyncio](https://docs.python.org/3/library/asyncio.html) — coroutines, event loops, and asynchronous waiting in section 18.
 - [Asyncio executor calls](https://docs.python.org/3/library/asyncio-eventloop.html#asyncio.loop.run_in_executor) — awaiting worker-thread or worker-process results in examples 04–05.
 - [ProcessPoolExecutor](https://docs.python.org/3/library/concurrent.futures.html#processpoolexecutor) — the process pool used by the asyncio example 05.

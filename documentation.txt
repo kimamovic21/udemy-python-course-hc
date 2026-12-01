@@ -447,3 +447,15 @@ Section 18: Asyncio in Python
 139. Understanding Daemon vs Non-daemon threads
 
 140. Debugging and profiling - race condition and deadlock in Python
+
+Role play 03: Choose threads, processes or Asyncio in Pythons
+
+
+
+
+Section 19: All that you should know about Pydantic
+
+
+141. Why Pydantic is important
+
+142. The foundation of Pydantic

@@ -2,7 +2,7 @@
 
 This folder corresponds to **Udemy section 18: Asyncio in Python** and follows [Threads, Processes, and Concurrency](../12_threads_concurrency/README.md). The local folder number is `13`; the course section number is `18`.
 
-**Status: in progress — current course section.** Examples 01–10 cover coroutines, asynchronous HTTP requests, executors, thread lifetimes, race conditions, and possible deadlocks.
+**Status: documented through example 10.** Examples 01–10 cover coroutines, asynchronous HTTP requests, executors, thread lifetimes, race conditions, and possible deadlocks. The course continues with [Pydantic](../14_pydantic/README.md), Udemy section 19.
 
 [Main project overview](../README.md#folder-overview)
 
