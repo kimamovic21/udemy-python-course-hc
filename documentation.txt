@@ -463,3 +463,5 @@ Section 19: All that you should know about Pydantic
 143. Pydantic default conversions
 
 144. Mixing Pydantic and typing in Python
+
+145. Adding validations with Field

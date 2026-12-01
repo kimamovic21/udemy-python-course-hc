@@ -2,7 +2,7 @@
 
 This folder corresponds to **Udemy section 19: All that you should know about Pydantic** and follows [Asyncio in Python](../13_async_python/README.md). The local folder number is `14`; the course section number is `19`.
 
-**Status: in progress — current course section.** The user, product, cart, and blog-post models introduce runtime validation, required fields, defaults, collection types, and optional values.
+**Status: in progress — current course section.** The examples introduce runtime validation, required fields, defaults, collections, optional values, and constrained employee fields with schema metadata.
 
 [Main project overview](../README.md#folder-overview)
 
@@ -15,6 +15,7 @@ Start with [01_basics/first_model.py](01_basics/first_model.py). **This was the 
 | [01_basics/first_model.py](01_basics/first_model.py) | Video 141, **Why Pydantic is important**: define a user model, unpack input data, and observe validation of an invalid integer. |
 | [01_basics/product_model.py](01_basics/product_model.py) | Continue with a product model: required fields, the `in_stock=True` default, and errors for missing `id` and `price`. |
 | [01_basics/field_example.py](01_basics/field_example.py) | Continue with `Cart` and `BlogPost`: typed collections, optional values, dictionary unpacking, and printing a validated cart. |
+| [01_basics/employee_model.py](01_basics/employee_model.py) | Continue with `Field` length limits, salary bounds, defaults, and JSON Schema examples. The original code is preserved below. |
 
 New examples will be documented as the section grows. Video-progress notes remain in `documentation.txt`, maintained by the repository owner.
 
@@ -27,13 +28,14 @@ python -m pip install pydantic
 python "14_pydantic/01_basics/first_model.py"
 python "14_pydantic/01_basics/product_model.py"
 python "14_pydantic/01_basics/field_example.py"
+python "14_pydantic/01_basics/employee_model.py"
 ```
 
 The missing-package fix was verified with Python 3.15 and Pydantic 2.14.4. Opening the file and pressing **Ctrl + S** also uses the existing Python Run on Save configuration.
 
 If Pylance still reports an unresolved import, use **Python: Select Interpreter** to select the same environment used for installation. Compare it with `python -c "import sys; print(sys.executable)"` in the terminal. Reload the VS Code window if needed.
 
-Run the scripts separately. The current user example demonstrates an invalid ID; the product example demonstrates missing required fields. Their validation errors are explained below. The field example successfully creates and prints a cart. None of these scripts creates files or needs a browser or network connection after installation.
+Run the scripts separately. The current user example demonstrates an invalid ID; the product example demonstrates missing required fields. Their validation errors are explained below. The field example successfully creates and prints a cart. The employee example creates a valid employee and prints its fields, default department, and skills. None of these scripts creates files or needs a browser or network connection after installation.
 
 ## How the first model works
 
@@ -150,11 +152,72 @@ user_id=123 items=['Laptop', 'Mouse', 'Keyboard'] quantities={'laptop': 1, 'mous
 
 The initial version created the cart without printing it, so a successful run had no terminal output. The added `print(cart)` makes the result visible. No files are created.
 
+## Employee model: field constraints and schema metadata
+
+Continue with [01_basics/employee_model.py](01_basics/employee_model.py), the fourth example in `01_basics`.
+
+The working version follows **Hardik's comment on Udemy lecture 145**, supplied by the repository owner. It defines these fields:
+
+| Field | Rule |
+| --- | --- |
+| `id` | Required integer. |
+| `name` | Required string, 3–50 characters. |
+| `department` | A string or `None`; defaults to `"No Department Allocated"`. |
+| `primary_skills` | Required list of strings with 4–7 items. |
+| `skill_set_proficiency` | Required dictionary of string keys and integer values with 4–7 entries. |
+| `salary` | Required float between 10,000 and 100,000,000, inclusive. |
+
+`min_length` and `max_length` constrain the length of strings or collections. `ge` and `le` set inclusive numeric bounds. `Field(...)` explicitly marks a required field; `skill_set_proficiency` is also required because its `Field()` has no default.
+
+`description` and `json_schema_extra={"example": ...}` describe fields in generated JSON Schema. Example values are metadata, not defaults or automatically created employee data.
+
+The runnable example creates a valid `Employee` named `Kerim`, with four skills, four proficiency entries, and a salary of `50_000`. It omits `department` to demonstrate the default. It prints the complete model, the default department, and the skills list. The example runs under `if __name__ == "__main__":`, so importing the model does not execute the demo. It creates no files and needs no new package beyond Pydantic.
+
+### Original code retained as a reference
+
+The owner obtained the following version from the course's GitHub files. It is archived here exactly as it was before replacing the working module:
+
+```python
+from typing import Optional
+from pydantic import BaseModel, Field
+import re
+
+
+class Employee(BaseModel):
+    id: int
+    name: str = Field(
+        ...,
+        min_length=3,
+        max_length=50,
+        description="Employee Name",
+        examples="Hitesh Choudhary",
+    )
+    department: Optional[str] = "General"
+    salary: float = Field(..., ge=10000)
+
+
+class User(BaseModel):
+    email: str = Field(..., regex=r"")
+    phone: str = Field(..., regex=r"")
+    age: int = Field(
+        ...,
+        ge=0,
+        le=150,
+        description="Age in years",
+    )
+    discount: float = Field(..., ge=0, le=100, description="Discount percentage")
+```
+
+The original `User` definition uses `regex=`, which was removed from `Field` in Pydantic v2; the replacement keyword is `pattern=`. Empty patterns would not validate actual email or phone formats. The working file now contains the supplied `Employee` version, while the earlier `User` example remains in this reference.
+
+The original `examples="Hitesh Choudhary"` passes a string where the documented `examples` argument expects a list. The comment's version instead stores an `example` through `json_schema_extra`. The `examples` parameter itself is still supported.
+
 ## Useful links and package source
 
 - [Pydantic documentation](https://docs.pydantic.dev/latest/): official overview and guides.
 - [Pydantic installation](https://docs.pydantic.dev/latest/install/): installing the package in a Python environment.
 - [Models](https://docs.pydantic.dev/latest/concepts/models/): `BaseModel`, fields, model creation, and validation.
+- [Field constraints and metadata](https://docs.pydantic.dev/latest/concepts/fields/): length limits, numeric bounds, and schema metadata used by the employee model.
 - [Field defaults](https://docs.pydantic.dev/latest/concepts/fields/#default-values): defaults such as `in_stock=True` and `image_url=None`, and how they differ from optional type annotations.
 - [Unpacking argument lists](https://docs.python.org/3/tutorial/controlflow.html#unpacking-argument-lists): passing dictionary entries as keyword arguments with `**`.
 - [Missing-field validation errors](https://docs.pydantic.dev/latest/errors/validation_errors/#missing): errors raised for required data absent from an input.
