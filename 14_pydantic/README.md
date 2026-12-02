@@ -2,7 +2,7 @@
 
 This folder corresponds to **Udemy section 19: All that you should know about Pydantic** and follows [Asyncio in Python](../13_async_python/README.md). The local folder number is `14`; the course section number is `19`.
 
-**Status: in progress — current course section.** The examples introduce runtime validation, field constraints and defaults, typed collections, schema metadata, and custom field/model validators.
+**Status: in progress — current course section.** The examples introduce runtime validation, constraints and defaults, typed collections, custom validators, computed properties, and dictionary serialization.
 
 [Main project overview](../README.md#folder-overview)
 
@@ -17,6 +17,7 @@ Start with [01_basics/first_model.py](01_basics/first_model.py). **This was the 
 | [01_basics/field_example.py](01_basics/field_example.py) | Continue with `Cart` and `BlogPost`: typed collections, optional values, dictionary unpacking, and printing a validated cart. |
 | [01_basics/employee_model.py](01_basics/employee_model.py) | Continue with `Field` length limits, salary bounds, defaults, and JSON Schema examples. The original code is preserved below. |
 | [01_basics/field_validation.py](01_basics/field_validation.py) | Custom username and password-matching validators, successful inputs, and caught validation errors with terminal output. Original code is preserved below. |
+| [01_basics/computed_property.py](01_basics/computed_property.py) | Calculated product and booking totals with `@property`, `@computed_field`, and `model_dump()`. |
 
 New examples will be documented as the section grows. Video-progress notes remain in `documentation.txt`, maintained by the repository owner.
 
@@ -31,6 +32,7 @@ python "14_pydantic/01_basics/product_model.py"
 python "14_pydantic/01_basics/field_example.py"
 python "14_pydantic/01_basics/employee_model.py"
 python "14_pydantic/01_basics/field_validation.py"
+python "14_pydantic/01_basics/computed_property.py"
 ```
 
 The missing-package fix was verified with Python 3.15 and Pydantic 2.14.4. Opening the file and pressing **Ctrl + S** also uses the existing Python Run on Save configuration.
@@ -270,9 +272,37 @@ class SignupData(BaseModel):
         return values
 ```
 
+## Computed properties and model serialization
+
+Continue with [01_basics/computed_property.py](01_basics/computed_property.py), after the custom-validator example.
+
+The file defines two calculated properties:
+
+| Model | Input fields used | Computed property |
+| --- | --- | --- |
+| `Product` | `price` and `quantity` | `total_price = price * quantity`. |
+| `Booking` | `nights` and `rate_per_night` | `total_amount = nights * rate_per_night`. |
+
+`@property` makes the method accessible as an attribute, such as `booking.total_amount`, without calling it with parentheses. `@computed_field` includes that property in Pydantic serialization, including `model_dump()`.
+
+The booking's `nights` field is required and constrained by `Field(..., ge=1)`. The supplied example creates a booking for three nights at 100.0 per night. Its total is computed rather than supplied as an input field.
+
+The two print statements display:
+
+```text
+300.0
+{'user_id': 123, 'room_id': 456, 'nights': 3, 'rate_per_night': 100.0, 'total_amount': 300.0}
+```
+
+`model_dump()` returns a Python dictionary, including the computed `total_amount`; it does not write a file. The `Product` class is defined but is not instantiated or printed in this script.
+
+An ordinary property recalculates its result when accessed; the current code does not cache these values. No additional package beyond Pydantic is required.
+
 ## Useful links and package source
 
 - [Pydantic documentation](https://docs.pydantic.dev/latest/): official overview and guides.
+- [Computed fields](https://docs.pydantic.dev/latest/concepts/fields/#the-computed_field-decorator): including calculated properties in serialized model data.
+- [Serialization](https://docs.pydantic.dev/latest/concepts/serialization/): converting models to dictionaries with `model_dump()`.
 - [Field validators](https://docs.pydantic.dev/latest/concepts/validators/#field-validators): validating a single field and returning its accepted value.
 - [Model validators](https://docs.pydantic.dev/latest/concepts/validators/#model-validators): validating a model instance after field validation.
 - [Pydantic installation](https://docs.pydantic.dev/latest/install/): installing the package in a Python environment.
