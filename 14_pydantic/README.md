@@ -2,7 +2,7 @@
 
 This folder corresponds to **Udemy section 19: All that you should know about Pydantic** and follows [Asyncio in Python](../13_async_python/README.md). The local folder number is `14`; the course section number is `19`.
 
-**Status: in progress — current course section.** The examples introduce runtime validation, constraints and defaults, typed collections, custom validators, computed properties, and dictionary serialization.
+**Status: in progress — current course section.** The examples introduce runtime validation, constraints, typed collections, custom validators, computed properties, serialization, input normalization, and date-range checks.
 
 [Main project overview](../README.md#folder-overview)
 
@@ -18,6 +18,7 @@ Start with [01_basics/first_model.py](01_basics/first_model.py). **This was the 
 | [01_basics/employee_model.py](01_basics/employee_model.py) | Continue with `Field` length limits, salary bounds, defaults, and JSON Schema examples. The original code is preserved below. |
 | [01_basics/field_validation.py](01_basics/field_validation.py) | Custom username and password-matching validators, successful inputs, and caught validation errors with terminal output. Original code is preserved below. |
 | [01_basics/computed_property.py](01_basics/computed_property.py) | Calculated product and booking totals with `@property`, `@computed_field`, and `model_dump()`. |
+| [01_basics/advance_validators.py](01_basics/advance_validators.py) | Reuse a validator across fields, normalize email text, parse dollar-prefixed prices, and validate date order. Original code is preserved below. |
 
 New examples will be documented as the section grows. Video-progress notes remain in `documentation.txt`, maintained by the repository owner.
 
@@ -33,6 +34,7 @@ python "14_pydantic/01_basics/field_example.py"
 python "14_pydantic/01_basics/employee_model.py"
 python "14_pydantic/01_basics/field_validation.py"
 python "14_pydantic/01_basics/computed_property.py"
+python "14_pydantic/01_basics/advance_validators.py"
 ```
 
 The missing-package fix was verified with Python 3.15 and Pydantic 2.14.4. Opening the file and pressing **Ctrl + S** also uses the existing Python Run on Save configuration.
@@ -297,6 +299,83 @@ The two print statements display:
 `model_dump()` returns a Python dictionary, including the computed `total_amount`; it does not write a file. The `Product` class is defined but is not instantiated or printed in this script.
 
 An ordinary property recalculates its result when accessed; the current code does not cache these values. No additional package beyond Pydantic is required.
+
+## Advanced validators: reuse, normalization, and before/after modes
+
+Continue with [01_basics/advance_validators.py](01_basics/advance_validators.py), after `computed_property.py`.
+
+| Model | What the validator does |
+| --- | --- |
+| `Person` | Uses one field validator for both names and rejects values for which `str.istitle()` is false. |
+| `User` | Lowercases and trims the email string. This normalizes text; it does not check email-address format. |
+| `Product` | Uses `mode="before"` to remove dollar signs from string input and convert it to a number before normal validation of `price: float`. Numeric input is passed through. |
+| `DateRange` | Uses an after-model instance method to require `end_date` to be strictly later than `start_date`. |
+
+The field validators explicitly use `@classmethod` and return their accepted or transformed values. The after-model validator uses `self` and returns the validated model instance.
+
+### Local compatibility fixes and runnable demo
+
+The original `cls, values` after-model validator produced a Pydantic 2.12+ deprecation warning. It now uses `self`. The original `price: str` conflicted with the before validator's float result; the field is now `price: float`. Name-validation spelling was also corrected.
+
+Running the file creates four valid examples under the main guard and prints:
+
+```text
+Person: first_name='Kerim' last_name='Imamovic'
+Normalized email: kerim@example.com
+Parsed price: 4.44
+Valid date range: 2026-12-01 00:00:00 to 2026-12-02 00:00:00
+```
+
+Invalid name casing, unparseable prices, and equal or reversed date ranges raise `ValidationError`. The demo uses valid inputs; it does not catch intentionally invalid cases like the earlier `field_validation.py` demo. No new packages or output files are needed.
+
+### Original advanced-validator code
+
+The repository owner obtained this version from the course's GitHub files. It is retained here as it appeared before the local fixes:
+
+```python
+from pydantic import BaseModel, field_validator, model_validator
+from datetime import datetime
+
+
+class Person(BaseModel):
+    first_name: str
+    last_name: str
+
+    @field_validator("first_name", "last_name")
+    def names_must_be_capitalize(cls, v):
+        if not v.istitle():
+            raise ValueError("Names must be capitalized")
+        return v
+
+
+class User(BaseModel):
+    email: str
+
+    @field_validator("email")
+    def normalize_email(cls, v):
+        return v.lower().strip()
+
+
+class Product(BaseModel):
+    price: str  # $4.44
+
+    @field_validator("price", mode="before")
+    def parse_price(cls, v):
+        if isinstance(v, str):
+            return float(v.replace("$", ""))
+        return v
+
+
+class DateRange(BaseModel):
+    start_date: datetime
+    end_date: datetime
+
+    @model_validator(mode="after")
+    def validate_date_range(cls, values):
+        if values.start_date >= values.end_date:
+            raise ValueError("end_date must be after start_date")
+        return values
+```
 
 ## Useful links and package source
 

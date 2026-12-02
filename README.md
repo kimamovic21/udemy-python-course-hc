@@ -26,7 +26,7 @@ My Python learning repository, starting with the basics and adding exercises as 
 | [challenges](challenges/README.md) | Projects covering utilities, data handling, web scraping, automation, data science, and Flask web apps, including `06_url_shortener` from Udemy section 16, days 46–52. The challenge index lists groups, projects, and progress. |
 | [12_threads_concurrency](12_threads_concurrency/README.md) | Udemy section 17: threads, processes, concurrency, parallelism, and the GIL. Examples 01–12 cover CPU-bound work, concurrent downloads, locks, process queues, and shared values. |
 | [13_async_python](13_async_python/README.md) | Udemy section 18: asyncio, concurrent HTTP requests, executors, daemon/non-daemon lifetimes, race conditions, and possible deadlocks in examples 01–10. |
-| [14_pydantic](14_pydantic/README.md) | Udemy section 19: typed models, constraints, defaults, custom validators, computed properties, and serialization. Start with `01_basics/first_model.py`; follow the section README through `computed_property.py`. Current section. |
+| [14_pydantic](14_pydantic/README.md) | Udemy section 19: typed models, custom validators, computed fields, serialization, input normalization, and date-range checks. Start with `01_basics/first_model.py`; follow the section README through `advance_validators.py`. Current section. |
 
 Start with **01_starter**, the first folder in this project. Detailed explanations, running instructions, and expected output are documented in the corresponding lesson, project, or challenge-group README files. New folders will be added to this overview as the course progresses.
 

@@ -469,3 +469,5 @@ Section 19: All that you should know about Pydantic
 146. Field and model validators in Python
 
 147. Computed property in Pydantic
+
+148. Advance validation in Pydantic
