@@ -2,7 +2,7 @@
 
 This folder corresponds to **Udemy section 19: All that you should know about Pydantic** and follows [Asyncio in Python](../13_async_python/README.md). The local folder number is `14`; the course section number is `19`.
 
-**Status: in progress — current course section.** The examples introduce runtime validation, custom validators, computed properties, serialization, normalization, nested models, and self-referencing comment trees.
+**Status: in progress — current course section.** The examples introduce validation, computed properties, serialization, recursive models, optional nested data, union-based article sections, and multi-level organization addresses.
 
 [Main project overview](../README.md#folder-overview)
 
@@ -21,6 +21,7 @@ Start with [01_basics/first_model.py](01_basics/first_model.py). **This was the 
 | [01_basics/advance_validators.py](01_basics/advance_validators.py) | Reuse a validator across fields, normalize email text, parse dollar-prefixed prices, and validate date order. Original code is preserved below. |
 | [01_basics/nested_model.py](01_basics/nested_model.py) | Nest an `Address` inside `User`, pass model instances or dictionaries, and access nested attributes. |
 | [01_basics/self_reference.py](01_basics/self_reference.py) | Recursive comments and replies, forward references, `model_rebuild()`, and formatted JSON output. |
+| [01_basics/advance_nested_model.py](01_basics/advance_nested_model.py) | Optional employee/company data, text-or-image article sections, and multi-level organization addresses with a JSON demo. |
 
 New examples will be documented as the section grows. Video-progress notes remain in `documentation.txt`, maintained by the repository owner.
 
@@ -39,6 +40,7 @@ python "14_pydantic/01_basics/computed_property.py"
 python "14_pydantic/01_basics/advance_validators.py"
 python "14_pydantic/01_basics/nested_model.py"
 python "14_pydantic/01_basics/self_reference.py"
+python "14_pydantic/01_basics/advance_nested_model.py"
 ```
 
 The missing-package fix was verified with Python 3.15 and Pydantic 2.14.4. Opening the file and pressing **Ctrl + S** also uses the existing Python Run on Save configuration.
@@ -431,9 +433,47 @@ The final `print(comment.model_dump_json(indent=2))` displays the whole tree as 
 
 Originally the file created the comment without displaying it. The added print makes the result visible in the terminal; it does not save a JSON file. The example needs no new package beyond Pydantic.
 
+## Advanced nesting: optional models, unions, and organizations
+
+Continue with [01_basics/advance_nested_model.py](01_basics/advance_nested_model.py), after `self_reference.py`.
+
+This file defines three groups of related models:
+
+| Group | Structure and purpose |
+| --- | --- |
+| Employee and company | An employee can have a company, and that company can have an address. Both optional fields default to `None`. |
+| Article sections | `List[Union[TextContent, ImageContent]]` accepts a list containing text sections, image sections, or both. Each item is validated against an accepted model. |
+| Organization locations | An organization contains a headquarters address and a list of branch addresses. Each address includes a city, state, and country model. |
+
+### Runnable organization example
+
+The main-guarded demo creates a country, state, city, and address, then uses them to build `Example Company`. Its structure is:
+
+```text
+Organization: Example Company
+├── head_quarter
+│   ├── street: Example Street 1
+│   ├── city: Sarajevo
+│   │   └── state: Sarajevo Canton
+│   │       └── country: Bosnia and Herzegovina (BA)
+│   └── postal_code: 71000
+└── branches: []
+```
+
+`print(organization.model_dump_json(indent=2))` displays this data as formatted JSON in the terminal. For example, `organization.head_quarter.city.name` is `"Sarajevo"`. The other model groups are defined but do not have runnable examples in this file. No JSON file is saved, and no new packages are needed.
+
+### Details preserved from the tutorial
+
+- The file defines `Address` twice. The first has `city: str` and is used by `Company`. The later definition has `city: City` and is used by `Organization`. It replaces the name `Address` in the module, but does not change the already resolved field type stored in `Company`. Distinct class names would make this easier to follow; the current definitions are retained.
+- `TextContent.type` defaults to `"text"`, and `ImageContent.type` defaults to `"Image"`. These are ordinary string defaults, not restrictions to those exact values or a configured discriminator.
+- `branches: List[Address] = []` gives the demo an empty branch list. Pydantic copies this mutable default for each model instance. `Field(default_factory=list)` is an explicit alternative, but the current tutorial field is retained.
+- These models validate the described structure and types. The sample's JSON display is just a way to inspect data, not a database or API server.
+
 ## Useful links and package source
 
 - [Pydantic documentation](https://docs.pydantic.dev/latest/): official overview and guides.
+- [Unions](https://docs.pydantic.dev/latest/concepts/unions/): accepting alternative model types, as used for article sections.
+- [Mutable defaults](https://docs.pydantic.dev/latest/concepts/fields/#mutable-default-values): Pydantic's copying behavior and the `default_factory` alternative.
 - [Forward annotations and recursive models](https://docs.pydantic.dev/latest/concepts/forward_annotations/): self-references such as the comment replies in `self_reference.py`.
 - [Computed fields](https://docs.pydantic.dev/latest/concepts/fields/#the-computed_field-decorator): including calculated properties in serialized model data.
 - [Serialization](https://docs.pydantic.dev/latest/concepts/serialization/): converting models to dictionaries with `model_dump()`.
