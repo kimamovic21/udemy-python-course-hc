@@ -2,7 +2,7 @@
 
 This folder corresponds to **Udemy section 19: All that you should know about Pydantic** and follows [Asyncio in Python](../13_async_python/README.md). The local folder number is `14`; the course section number is `19`.
 
-**Status: in progress — current course section.** The examples introduce runtime validation, constraints, typed collections, custom validators, computed properties, serialization, input normalization, and date-range checks.
+**Status: in progress — current course section.** The examples introduce runtime validation, constraints, custom validators, computed properties, serialization, input normalization, date-range checks, and nested models.
 
 [Main project overview](../README.md#folder-overview)
 
@@ -19,6 +19,7 @@ Start with [01_basics/first_model.py](01_basics/first_model.py). **This was the 
 | [01_basics/field_validation.py](01_basics/field_validation.py) | Custom username and password-matching validators, successful inputs, and caught validation errors with terminal output. Original code is preserved below. |
 | [01_basics/computed_property.py](01_basics/computed_property.py) | Calculated product and booking totals with `@property`, `@computed_field`, and `model_dump()`. |
 | [01_basics/advance_validators.py](01_basics/advance_validators.py) | Reuse a validator across fields, normalize email text, parse dollar-prefixed prices, and validate date order. Original code is preserved below. |
+| [01_basics/nested_model.py](01_basics/nested_model.py) | Nest an `Address` inside `User`, pass model instances or dictionaries, and access nested attributes. |
 
 New examples will be documented as the section grows. Video-progress notes remain in `documentation.txt`, maintained by the repository owner.
 
@@ -35,6 +36,7 @@ python "14_pydantic/01_basics/employee_model.py"
 python "14_pydantic/01_basics/field_validation.py"
 python "14_pydantic/01_basics/computed_property.py"
 python "14_pydantic/01_basics/advance_validators.py"
+python "14_pydantic/01_basics/nested_model.py"
 ```
 
 The missing-package fix was verified with Python 3.15 and Pydantic 2.14.4. Opening the file and pressing **Ctrl + S** also uses the existing Python Run on Save configuration.
@@ -377,6 +379,33 @@ class DateRange(BaseModel):
         return values
 ```
 
+## Nested models: a user with an address
+
+Continue with [01_basics/nested_model.py](01_basics/nested_model.py), after `advance_validators.py`.
+
+`Address` contains the required string fields `street`, `city`, and `postal_code`. `User` contains `id: int`, `name: str`, and `address: Address`, so the address is a nested model rather than an unstructured dictionary.
+
+The script demonstrates two ways to supply the address:
+
+1. Create an `Address` instance for Jaipur and pass it to `User(address=address, ...)`.
+2. Put an address dictionary inside `user_data` and call `User(**user_data)`. Pydantic constructs and validates the nested `Address` from that dictionary.
+
+The second assignment to `user` replaces the earlier value of that variable. Therefore, the final `print(user)` displays the user whose address is in Paris:
+
+```text
+id=1 name='Hitesh' address=Address(street='321 something', city='Paris', postal_code='20002')
+```
+
+Nested values can then be accessed as attributes:
+
+```python
+user.address.city  # "Paris"
+```
+
+Required fields inside the address dictionary are validated too; missing required address data causes a `ValidationError` during user construction. The existing `Address` instance is also an accepted input for the nested field.
+
+The imported `List` and `Optional` are currently unused. This example creates no files and needs no new package beyond Pydantic.
+
 ## Useful links and package source
 
 - [Pydantic documentation](https://docs.pydantic.dev/latest/): official overview and guides.
@@ -386,6 +415,7 @@ class DateRange(BaseModel):
 - [Model validators](https://docs.pydantic.dev/latest/concepts/validators/#model-validators): validating a model instance after field validation.
 - [Pydantic installation](https://docs.pydantic.dev/latest/install/): installing the package in a Python environment.
 - [Models](https://docs.pydantic.dev/latest/concepts/models/): `BaseModel`, fields, model creation, and validation.
+- [Nested models](https://docs.pydantic.dev/latest/concepts/models/#nested-models): using a model as a field type and constructing nested objects from dictionaries.
 - [Field constraints and metadata](https://docs.pydantic.dev/latest/concepts/fields/): length limits, numeric bounds, and schema metadata used by the employee model.
 - [Field defaults](https://docs.pydantic.dev/latest/concepts/fields/#default-values): defaults such as `in_stock=True` and `image_url=None`, and how they differ from optional type annotations.
 - [Unpacking argument lists](https://docs.python.org/3/tutorial/controlflow.html#unpacking-argument-lists): passing dictionary entries as keyword arguments with `**`.
