@@ -2,7 +2,7 @@
 
 This folder corresponds to **Udemy section 19: All that you should know about Pydantic** and follows [Asyncio in Python](../13_async_python/README.md). The local folder number is `14`; the course section number is `19`.
 
-**Status: in progress — current course section.** The examples introduce runtime validation, constraints, custom validators, computed properties, serialization, input normalization, date-range checks, and nested models.
+**Status: in progress — current course section.** The examples introduce runtime validation, custom validators, computed properties, serialization, normalization, nested models, and self-referencing comment trees.
 
 [Main project overview](../README.md#folder-overview)
 
@@ -20,6 +20,7 @@ Start with [01_basics/first_model.py](01_basics/first_model.py). **This was the 
 | [01_basics/computed_property.py](01_basics/computed_property.py) | Calculated product and booking totals with `@property`, `@computed_field`, and `model_dump()`. |
 | [01_basics/advance_validators.py](01_basics/advance_validators.py) | Reuse a validator across fields, normalize email text, parse dollar-prefixed prices, and validate date order. Original code is preserved below. |
 | [01_basics/nested_model.py](01_basics/nested_model.py) | Nest an `Address` inside `User`, pass model instances or dictionaries, and access nested attributes. |
+| [01_basics/self_reference.py](01_basics/self_reference.py) | Recursive comments and replies, forward references, `model_rebuild()`, and formatted JSON output. |
 
 New examples will be documented as the section grows. Video-progress notes remain in `documentation.txt`, maintained by the repository owner.
 
@@ -37,6 +38,7 @@ python "14_pydantic/01_basics/field_validation.py"
 python "14_pydantic/01_basics/computed_property.py"
 python "14_pydantic/01_basics/advance_validators.py"
 python "14_pydantic/01_basics/nested_model.py"
+python "14_pydantic/01_basics/self_reference.py"
 ```
 
 The missing-package fix was verified with Python 3.15 and Pydantic 2.14.4. Opening the file and pressing **Ctrl + S** also uses the existing Python Run on Save configuration.
@@ -406,9 +408,33 @@ Required fields inside the address dictionary are validated too; missing require
 
 The imported `List` and `Optional` are currently unused. This example creates no files and needs no new package beyond Pydantic.
 
+## Self-referencing models: comments and replies
+
+Continue with [01_basics/self_reference.py](01_basics/self_reference.py), after `nested_model.py`.
+
+`Comment` has a required integer `id`, required string `content`, and `replies: Optional[List["Comment"]] = None`. The replies may contain more instances of the same model, making this a recursive structure. Omitting replies uses the default `None`.
+
+The quoted `"Comment"` is a forward reference: it names the class while that class is still being defined. `Comment.model_rebuild()` explicitly asks Pydantic to rebuild its schema and resolve type references. Pydantic can often resolve a simple self-reference automatically, so an explicit rebuild is not always necessary; the tutorial call is retained.
+
+The supplied data forms this tree:
+
+```text
+Comment 1: First comment
+├── Comment 2: reply 1
+└── Comment 3: reply 2
+    └── Comment 4: nested reply
+```
+
+Pydantic validates each nested comment against the same model. Comments 2 and 4 use `None` for their replies, while comments 1 and 3 contain lists of further comments.
+
+The final `print(comment.model_dump_json(indent=2))` displays the whole tree as JSON text, using two-space indentation. Python `None` becomes JSON `null`. This differs from `model_dump()`, which returns a Python dictionary.
+
+Originally the file created the comment without displaying it. The added print makes the result visible in the terminal; it does not save a JSON file. The example needs no new package beyond Pydantic.
+
 ## Useful links and package source
 
 - [Pydantic documentation](https://docs.pydantic.dev/latest/): official overview and guides.
+- [Forward annotations and recursive models](https://docs.pydantic.dev/latest/concepts/forward_annotations/): self-references such as the comment replies in `self_reference.py`.
 - [Computed fields](https://docs.pydantic.dev/latest/concepts/fields/#the-computed_field-decorator): including calculated properties in serialized model data.
 - [Serialization](https://docs.pydantic.dev/latest/concepts/serialization/): converting models to dictionaries with `model_dump()`.
 - [Field validators](https://docs.pydantic.dev/latest/concepts/validators/#field-validators): validating a single field and returning its accepted value.

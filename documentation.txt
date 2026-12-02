@@ -473,3 +473,5 @@ Section 19: All that you should know about Pydantic
 148. Advance validation in Pydantic
 
 149. Nested models in Pydantic
+
+150. Self referencing models in Pydantic
