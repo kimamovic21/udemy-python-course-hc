@@ -2,7 +2,13 @@
 
 This section introduces conditional logic with `if`, `elif`, `else`, `match`/`case`, nested conditions, conditional expressions, comparisons, and `or`, using everyday examples.
 
-**Status: in progress.** This checkpoint covers six mini projects and coding exercises 07–12. More examples will be added as I continue the course.
+**Coverage:** six mini projects and coding exercises 07–12 from the completed course.
+
+## Review quiz
+
+[Quiz 03: Conditionals in Python](Quiz_03.md) contains 10 recorded questions and answers about conditional logic, user input, type conversion, nested conditions, conditional expressions, and `match`/`case`. It was added after course completion as a study aid.
+
+Question 07 uses `int(age)` to convert a variable containing age text; `int("age")` raises `ValueError`. The example shows how to handle invalid input with `try`/`except`.
 
 ## Learning order
 
@@ -21,7 +27,7 @@ This section introduces conditional logic with `if`, `elif`, `else`, `match`/`ca
 11. **Mini project 6 — Train Seat:** Read [TRAIN_SEAT.md](TRAIN_SEAT.md), then work through [train_seat.py](train_seat.py).
 12. **Coding exercise 12:** Read [CODING_EXERCISE_12.md](CODING_EXERCISE_12.md), then work through [coding_exercise_12.py](coding_exercise_12.py).
 
-As more mini projects are added, their learning order and explanations will be documented here.
+The order above follows the completed section; use the review quiz to revisit its key concepts.
 
 ## Files covered so far
 

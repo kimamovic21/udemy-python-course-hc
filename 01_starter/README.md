@@ -2,6 +2,10 @@
 
 This is the **first exercise folder** in my Python learning project. It introduces a first Python program, displaying text, and importing a module from Python's standard library.
 
+## Review quiz
+
+[Quiz 01: Basics of Python & Programming](Quiz_01.md) contains nine recorded questions and answers for revisiting the section's foundational concepts. It was added after course completion as a study aid.
+
 ## What is in main.py?
 
 [`main.py`](main.py) currently contains:

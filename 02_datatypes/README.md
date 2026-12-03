@@ -4,7 +4,13 @@ This section introduces Python data types and their behaviour through small exam
 
 Chapter 11 also introduces imports, date and time handling, and named tuples.
 
-**Status: in progress.** This checkpoint covers chapters 1–11 and six coding exercises. More lessons will be added as I continue the course.
+**Coverage:** chapters 1–11 and six coding exercises from the completed course.
+
+## Review quiz
+
+[Quiz 02: Data Types in Python](Quiz_02.md) contains 43 recorded questions and answers covering data types, identity, strings, tuples, lists, sets, and dictionaries. It was added after course completion for review. Code examples are formatted as Python blocks, and answers are labeled consistently.
+
+The course remains complete; this quiz is a supplementary study aid, not a new lecture.
 
 ## Files covered so far
 
