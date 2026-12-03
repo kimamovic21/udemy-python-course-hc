@@ -477,3 +477,9 @@ Section 19: All that you should know about Pydantic
 150. Self referencing models in Pydantic
 
 151. Advance nested model patterns
+
+152. Best practice for Pydantic model design
+
+153. Model dump and model dump json in serialization of Pydantic
+
+154. Role play 04: Design validation for a Python application

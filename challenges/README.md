@@ -2,7 +2,7 @@
 
 This part of the course puts the earlier Python lessons into practice through projects. Use this README as the index for challenge groups. Each group's README explains its learning order and links to project documentation. In `02_data_handling`, `03_web_scraping`, `04_automation`, and `05_data_science`, each added lesson has its own folder and README. `06_url_shortener` keeps one application together across several course days.
 
-**Status: documented project checkpoints.** The first group has local days 1–11, `02_data_handling`, `03_web_scraping`, and `05_data_science` have local days 1–10 documented, and `04_automation` has local days 1–4 documented. The latest challenge project is [06_url_shortener](06_url_shortener/README.md), corresponding to Udemy section 16, days 46–52. Individual project guides describe current behavior and remaining challenge features. After the challenge groups, continue with [12_threads_concurrency](../12_threads_concurrency/README.md), Udemy section 17, [13_async_python](../13_async_python/README.md), section 18, and [14_pydantic](../14_pydantic/README.md), the current section 19.
+**Status: documented project checkpoints.** The first group has local days 1–11, `02_data_handling`, `03_web_scraping`, and `05_data_science` have local days 1–10 documented, and `04_automation` has local days 1–4 documented. The latest challenge project is [06_url_shortener](06_url_shortener/README.md), corresponding to Udemy section 16, days 46–52. Individual project guides describe current behavior and remaining challenge features. After the challenge groups, continue with [12_threads_concurrency](../12_threads_concurrency/README.md), Udemy section 17, [13_async_python](../13_async_python/README.md), section 18, and [14_pydantic](../14_pydantic/README.md), the final course section, 19. The course is complete and ends with Role Play 4 in that section.
 
 ## Learning order
 
@@ -25,7 +25,7 @@ Project numbering restarts within each group. Folder names match the tutorial se
 | [05_data_science](05_data_science/README.md) | Local days 1–10: notebooks, datasets, regression, classification, Streamlit apps, and book recommendations | Documented through local day 10 |
 | [06_url_shortener](06_url_shortener/README.md) | Section 16, days 46–52: one Flask/SQLite URL Shortener application | Tutorial project documented |
 
-Further challenge groups will be added as the course progresses.
+The recorded challenge groups are part of the completed course. No additional course challenge groups are planned.
 
 ## Projects covered so far
 

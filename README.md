@@ -2,7 +2,9 @@
 
 ## Learn by Building 50 Projects
 
-My Python learning repository, starting with the basics and adding exercises as I follow the course.
+My Python learning repository, recording the completed course from the basics through Pydantic.
+
+**Course status: complete.** The final activity was [Role Play 4: Design Validation for a Python Application](14_pydantic/README.md#final-activity-role-play-4-and-course-completion), at the end of section 19. There is no next lecture or planned course section. Future readers and AI tools should treat the course as finished; further work is review, maintenance, or personal practice explicitly requested by the owner.
 
 - [Udemy course](https://www.udemy.com/course/100-days-of-python)
 - [ChaiCode](https://chaicode.com/) — the instructor's website and learning platform.
@@ -13,22 +15,22 @@ My Python learning repository, starting with the basics and adding exercises as 
 | Folder | What I practise |
 | --- | --- |
 | [01_starter](01_starter/README.md) | My first Python program: displaying text with `print()` and exploring The Zen of Python with `import this`. |
-| [02_datatypes](02_datatypes/README.md) | Python data types and collections, dates and time zones, named tuples, and six coding exercises. Section in progress. |
-| [03_conditionals](03_conditionals/README.md) | Conditional logic with nested `if` statements, conditional expressions, and `match`/`case`, practised in six mini projects and exercises 07–12. Section in progress. |
-| [04_loops](04_loops/README.md) | `for` and `while` loops, loop control, the walrus operator (`:=`), and dictionary-based discount calculations. Exercises 13–18; section in progress. |
-| [05_functions](05_functions/README.md) | Functions, scope, flexible arguments, recursion, lambdas, docstrings, and `help()`. Exercises 19–22; section in progress. |
-| [06_chai_business](06_chai_business/README.md) | Organising code into modules and packages, importing functions, and understanding Python's `__pycache__`. Section in progress. |
+| [02_datatypes](02_datatypes/README.md) | Python data types and collections, dates and time zones, named tuples, and six coding exercises. |
+| [03_conditionals](03_conditionals/README.md) | Conditional logic with nested `if` statements, conditional expressions, and `match`/`case`, practised in six mini projects and exercises 07–12. |
+| [04_loops](04_loops/README.md) | `for` and `while` loops, loop control, the walrus operator (`:=`), and dictionary-based discount calculations. Exercises 13–18. |
+| [05_functions](05_functions/README.md) | Functions, scope, flexible arguments, recursion, lambdas, docstrings, and `help()`. Exercises 19–22. |
+| [06_chai_business](06_chai_business/README.md) | Organising code into modules and packages, importing functions, and understanding Python's `__pycache__`. |
 | [07_comprehensions](07_comprehensions/README.md) | List, set, and dictionary comprehensions, generator expressions, and inventory filtering (exercise 23). Section completed. |
-| [08_generators](08_generators/README.md) | Generator functions with `yield`, `next()`, `.send()`, `yield from`, and `.close()`, plus a token dispenser (exercise 24). Section in progress. |
-| [09_decorators](09_decorators/README.md) | Wrapping functions with decorators, preserving metadata, logging, role checks, and caching results (exercise 25). Section in progress. |
-| [10_oop](10_oop/README.md) | Classes, objects, attributes, inheritance, composition, MRO, instance, static, and class methods, and properties with validation. Exercises 26–27: a device tracker and vehicle rental system; section in progress. |
-| [11_exceptions](11_exceptions/README.md) | Built-in and custom exceptions, tracebacks, input validation, chai billing, and file handling with `try`, `except`, `else`, `finally`, and `raise`. Section in progress. |
+| [08_generators](08_generators/README.md) | Generator functions with `yield`, `next()`, `.send()`, `yield from`, and `.close()`, plus a token dispenser (exercise 24). |
+| [09_decorators](09_decorators/README.md) | Wrapping functions with decorators, preserving metadata, logging, role checks, and caching results (exercise 25). |
+| [10_oop](10_oop/README.md) | Classes, objects, attributes, inheritance, composition, MRO, instance, static, and class methods, and properties with validation. Exercises 26–27: a device tracker and vehicle rental system. |
+| [11_exceptions](11_exceptions/README.md) | Built-in and custom exceptions, tracebacks, input validation, chai billing, and file handling with `try`, `except`, `else`, `finally`, and `raise`. |
 | [challenges](challenges/README.md) | Projects covering utilities, data handling, web scraping, automation, data science, and Flask web apps, including `06_url_shortener` from Udemy section 16, days 46–52. The challenge index lists groups, projects, and progress. |
 | [12_threads_concurrency](12_threads_concurrency/README.md) | Udemy section 17: threads, processes, concurrency, parallelism, and the GIL. Examples 01–12 cover CPU-bound work, concurrent downloads, locks, process queues, and shared values. |
 | [13_async_python](13_async_python/README.md) | Udemy section 18: asyncio, concurrent HTTP requests, executors, daemon/non-daemon lifetimes, race conditions, and possible deadlocks in examples 01–10. |
-| [14_pydantic](14_pydantic/README.md) | Udemy section 19: typed, nested, and recursive models, validators, computed fields, unions, and serialization. Start with `01_basics/first_model.py`; follow the section README through `advance_nested_model.py`. Current section. |
+| [14_pydantic](14_pydantic/README.md) | Final course section, Udemy section 19: models, validators, and serialization. Start with `01_basics/first_model.py`, continue to `02_serialization`, and finish with Role Play 4. Course complete. |
 
-Start with **01_starter**, the first folder in this project. Detailed explanations, running instructions, and expected output are documented in the corresponding lesson, project, or challenge-group README files. New folders will be added to this overview as the course progresses.
+Start with **01_starter**, the first folder in this project. Detailed explanations, running instructions, and expected output are documented in the corresponding lesson, project, or challenge-group README files.
 
 After **11_exceptions**, work through the groups in the [challenge index](challenges/README.md#challenge-groups), then continue with [12_threads_concurrency](12_threads_concurrency/README.md), Udemy section 17, [13_async_python](13_async_python/README.md), section 18, and [14_pydantic](14_pydantic/README.md), section 19. Follow the documented learning order even if your editor sorts the folders differently.
 
@@ -106,6 +108,7 @@ Day 9 imports `schedule` without using it to schedule jobs; Day 8 uses it active
 - [Reading and writing files](https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files) — an introduction to file modes, writing text, and closing files with `with` or `close()`.
 - [Python virtual environments (`venv`)](https://docs.python.org/3/tutorial/venv.html) — an official introduction to creating and activating project environments and managing their packages.
 - [Pydantic documentation](https://docs.pydantic.dev/latest/) — models, fields, input conversion, and runtime validation in section 19.
+- [Pydantic model design tips](14_pydantic/README.md#model-design-tips) — notes from the course slides on organization, relationships, optional values, and performance.
 - [Python asyncio](https://docs.python.org/3/library/asyncio.html) — coroutines, event loops, and asynchronous waiting in section 18.
 - [Asyncio executor calls](https://docs.python.org/3/library/asyncio-eventloop.html#asyncio.loop.run_in_executor) — awaiting worker-thread or worker-process results in examples 04–05.
 - [ProcessPoolExecutor](https://docs.python.org/3/library/concurrent.futures.html#processpoolexecutor) — the process pool used by the asyncio example 05.
