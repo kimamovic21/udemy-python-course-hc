@@ -42,6 +42,7 @@ After **11_exceptions**, work through the groups in the [challenge index](challe
 
 - [`.vscode/settings.json`](.vscode/settings.json) — project editor settings for Python, Black formatting, and automatic execution after **Ctrl + S**, using the Python available in the terminal.
 - [`.vscode/tasks.json`](.vscode/tasks.json) — the shared Streamlit task started when Data Science Day 4, Day 7, or Day 10 is saved.
+- AI coding instructions: [`AGENTS.md`](AGENTS.md) for GPT Codex, [`CLAUDE.md`](CLAUDE.md) for Claude Code, and [`.github/copilot-instructions.md`](.github/copilot-instructions.md) for GitHub Copilot.
 - [`documentation.txt`](documentation.txt) — tutorial video names, maintained manually to keep track of my course progress.
 - Review quizzes — [Quiz 01](01_starter/Quiz_01.md) (9 questions), [Quiz 02](02_datatypes/Quiz_02.md) (43 questions), and [Quiz 03](03_conditionals/Quiz_03.md) (10 questions), added after course completion for repetition.
 - `challenges/**/DAY_*.md` — challenge statements, maintained manually. Course wording is preserved where supplied; web scraping Day 10 and Data Science Days 1–10 have marked, locally authored descriptions. Project explanations and progress are recorded in the corresponding README files.
